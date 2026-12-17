@@ -106,7 +106,7 @@ app = FastAPI(title="EPGURU", docs_url=None, redoc_url=None, openapi_url=None, l
 @app.middleware("http")
 async def guard(request: Request, call_next):
     path = request.url.path
-    open_paths = path in ("/login", "/login.html", "/api/login", "/healthz") or path.startswith("/assets/")
+    open_paths = path in ("/login", "/login.html", "/api/login", "/healthz", "/favicon.ico") or path.startswith("/assets/")
     if not open_paths and not authed(request):
         if path.startswith("/api/"):
             return JSONResponse({"detail": "Нужен вход"}, status_code=401)
@@ -361,6 +361,11 @@ def login_page():
 @app.get("/")
 def index():
     return _page("index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(WEB / "assets" / "favicon.ico", media_type="image/x-icon")
 
 
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
